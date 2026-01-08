@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script src="//js.jotform.com/JotFormCustomWidget.js"></script>
+    <style>
+        input { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .network-label { margin-top: 5px; font-size: 12px; color: #666; }
+    </style>
+</head>
+<body>
+    <input type="text" id="showInput" placeholder="Enter show name...">
+    <div id="networkDisplay" class="network-label"></div>
+
+    <script type="text/javascript">
+        // Initialize the widget
+        JotForm.subscribe("ready", function() {
+            const inputField = document.getElementById('showInput');
+            const display = document.getElementById('networkDisplay');
+
+            inputField.onblur = function() {
+                const query = encodeURIComponent(inputField.value.trim());
+                if (!query) return;
+
+                // Call the TVMaze API
+                fetch(`https://api.tvmaze.com/singlesearch/shows?q=${query}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.network) {
+                            const networkName = data.network.name;
+                            display.innerHTML = "Airs on: " + networkName;
+                            
+                            // Send data back to Jotform to save it
+                            JotForm.sendData({
+                                value: networkName,
+                                show: data.name
+                            });
+                        } else if (data && data.webChannel) {
+                            display.innerHTML = "Streams on: " + data.webChannel.name;
+                            JotForm.sendData({ value: data.webChannel.name });
+                        } else {
+                            display.innerHTML = "Network not found.";
+                        }
+                    });
+            };
+        });
+    </script>
+</body>
+</html>
